@@ -10,10 +10,11 @@ Preferred communication style: Simple, everyday language.
 
 ## Application Structure
 
-The system follows a simple, functional programming approach with a single-module design:
+The system consists of three main components:
 
 - **Core Logic Module (`package_sorter.py`)**: Contains the main `sort()` function that implements the package classification algorithm
-- **Test Suite (`test_package_sorter.py`)**: Pytest-based test cases organized into test classes for different package categories
+- **Test Suite (`test_package_sorter.py`)**: Pytest-based test cases organized into test classes for different package categories (31 comprehensive tests)
+- **Web Demo (`app.py` + `templates/index.html`)**: Flask-based interactive web interface for testing the package sorter with real-time results
 
 ## Classification Algorithm
 
@@ -40,12 +41,13 @@ The test suite uses a class-based organization pattern with pytest:
 - Boundary value testing is emphasized (testing values just above/below thresholds)
 - Test method names follow descriptive naming conventions
 
-The test file appears incomplete (cuts off mid-test), suggesting the codebase may be under active development.
+All 31 tests pass successfully, covering STANDARD, SPECIAL, and REJECTED package scenarios with comprehensive boundary value testing.
 
 ## Technology Stack
 
-- **Language**: Python 3.x (uses f-string formatting and underscore numeric literals)
-- **Testing Framework**: pytest with class-based test organization
+- **Language**: Python 3.11 (uses f-string formatting and underscore numeric literals)
+- **Testing Framework**: pytest 8.4.2 with pytest-cov for coverage reporting
+- **Web Framework**: Flask 3.1.2 for the interactive demo interface
 - **Code Style**: Functional programming approach with comprehensive docstrings
 
 # External Dependencies
@@ -55,7 +57,26 @@ The test file appears incomplete (cuts off mid-test), suggesting the codebase ma
 - **pytest**: Testing framework for running the test suite
   - Uses class-based test organization
   - Supports assertion introspection
+- **pytest-cov**: Coverage reporting for test suite
+- **Flask**: Web framework for the interactive demo interface
+  - Serves web UI on port 5000
+  - Provides JSON API endpoint for package classification
 
-## No External Services
+## Web Demo Features
 
-This is a standalone computational module with no external API calls, database connections, or third-party service integrations. All logic is self-contained and deterministic based on input parameters.
+The web demo (`app.py`) provides:
+- Interactive form for entering package dimensions and mass
+- Real-time classification results with visual feedback
+- Color-coded results (green for STANDARD, yellow for SPECIAL, red for REJECTED)
+- Detailed breakdown showing volume calculations and bulky/heavy status
+- Responsive design with modern UI
+- JSON API endpoint at `/sort` for programmatic access
+
+## Deployment
+
+The application is configured for Replit Autoscale deployment:
+- Run command: `python app.py`
+- Binds to all hosts (0.0.0.0) with dynamic PORT from environment (defaults to 5000 locally)
+- Health check endpoint available at `/health`
+- No build step required
+- Ready for immediate deployment and sharing

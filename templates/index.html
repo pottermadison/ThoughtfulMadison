@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Package Sorter Demo - Thoughtful Automation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .info-box strong {
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .input-hint {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result.standard {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+        
+        .result.special {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+        }
+        
+        .result.rejected {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+        
+        .result-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .result.standard .result-title {
+            color: #28a745;
+        }
+        
+        .result.special .result-title {
+            color: #e68a00;
+        }
+        
+        .result.rejected .result-title {
+            color: #dc3545;
+        }
+        
+        .result-details {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+        }
+        
+        .result-details div {
+            margin-bottom: 5px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .badge.bulky {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .badge.heavy {
+            background: #f44336;
+            color: white;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Package Sorter Demo</h1>
+        <p class="subtitle">Thoughtful's Robotic Automation Factory</p>
+        
+        <div class="info-box">
+            <strong>Classification Rules:</strong><br>
+            • <strong>Bulky:</strong> Volume ≥ 1,000,000 cm³ OR any dimension ≥ 150 cm<br>
+            • <strong>Heavy:</strong> Mass ≥ 20 kg<br>
+            • <strong>STANDARD:</strong> Not bulky and not heavy<br>
+            • <strong>SPECIAL:</strong> Either bulky OR heavy<br>
+            • <strong>REJECTED:</strong> Both bulky AND heavy
+        </div>
+        
+        <form id="sortForm">
+            <div class="form-group">
+                <label for="width">Width (cm)</label>
+                <input type="number" id="width" step="0.01" min="0.01" placeholder="e.g., 100" required>
+                <div class="input-hint">Enter package width in centimeters</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="height">Height (cm)</label>
+                <input type="number" id="height" step="0.01" min="0.01" placeholder="e.g., 50" required>
+                <div class="input-hint">Enter package height in centimeters</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="length">Length (cm)</label>
+                <input type="number" id="length" step="0.01" min="0.01" placeholder="e.g., 75" required>
+                <div class="input-hint">Enter package length in centimeters</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="mass">Mass (kg)</label>
+                <input type="number" id="mass" step="0.01" min="0.01" placeholder="e.g., 15" required>
+                <div class="input-hint">Enter package mass in kilograms</div>
+            </div>
+            
+            <button type="submit">Sort Package</button>
+        </form>
+        
+        <div class="loading">Processing...</div>
+        <div class="error" id="error"></div>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        document.getElementById('sortForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const width = parseFloat(document.getElementById('width').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const length = parseFloat(document.getElementById('length').value);
+            const mass = parseFloat(document.getElementById('mass').value);
+            
+            document.querySelector('.loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            
+            try {
+                const response = await fetch('/sort', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ width, height, length, mass })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'An error occurred');
+                }
+                
+                displayResult(data);
+            } catch (error) {
+                document.getElementById('error').textContent = error.message;
+                document.getElementById('error').style.display = 'block';
+            } finally {
+                document.querySelector('.loading').style.display = 'none';
+            }
+        });
+        
+        function displayResult(data) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result ' + data.result.toLowerCase();
+            
+            let badges = '';
+            if (data.is_bulky) badges += '<span class="badge bulky">BULKY</span>';
+            if (data.is_heavy) badges += '<span class="badge heavy">HEAVY</span>';
+            
+            resultDiv.innerHTML = `
+                <div class="result-title">
+                    Stack: ${data.result} ${badges}
+                </div>
+                <div class="result-details">
+                    <div><strong>Dimensions:</strong> ${data.width} × ${data.height} × ${data.length} cm</div>
+                    <div><strong>Volume:</strong> ${data.volume} cm³</div>
+                    <div><strong>Mass:</strong> ${data.mass} kg</div>
+                    <div style="margin-top: 10px;">
+                        ${data.is_bulky ? '⚠️ Package is <strong>bulky</strong>' : '✓ Package is not bulky'}<br>
+                        ${data.is_heavy ? '⚠️ Package is <strong>heavy</strong>' : '✓ Package is not heavy'}
+                    </div>
+                </div>
+            `;
+            
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
