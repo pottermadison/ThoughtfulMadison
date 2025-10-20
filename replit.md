@@ -75,7 +75,8 @@ The web demo (`app.py`) provides:
 ## Deployment
 
 The application is configured for Replit Autoscale deployment:
-- Run command: `python app.py`
+- Run command: `gunicorn --bind=0.0.0.0:5000 --reuse-port app:app`
+- Production WSGI server (Gunicorn) for reliable hosting
 - Binds to all hosts (0.0.0.0) with dynamic PORT from environment (defaults to 5000 locally)
 - Health check endpoint available at `/health`
 - No build step required
